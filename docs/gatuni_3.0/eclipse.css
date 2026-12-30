@@ -110,3 +110,27 @@
 .scores canvas{float:left;display:block;width:49px;height:45px;vertical-align:middle;margin-left:4px}
 @media(max-width:490px),(max-height:510px){.scores canvas{width:29px;height:27px;position:absolute;top:1px;left:4px;margin:0}.scores div{position:relative}.scores span{font-size:.94rem}}
 @media(max-width:330px){.scores canvas{display:none}}
+/* Give both faces space on tall screens and fit the join form on a small phone. */
+@media(max-aspect-ratio:1/1){
+ .skyArt{background-position:76% 33%}
+}
+@media (min-aspect-ratio:1/1) and (max-aspect-ratio:14/10){
+ .skyArt{background-position:30% 50%}
+}
+@media(max-height:555px) and (orientation:landscape){
+ .hero{width:min(39vw,342px)}
+ .skyArt{background-position:25% 50%}
+ #dailyBtn svg,#rankBtn svg{display:none}
+ .menu button:not(#live){font-size:.9rem}
+}
+@media(max-height:620px){
+ .lounge{padding:12px 15px 19px}
+ .lounge h2{font-size:2.1rem;margin:7px 0 9px}
+ .vs{margin:11px auto;padding:1px 10px 5px}
+ .vs canvas{width:min(23%,72px)}
+ .lounge p{font-size:1rem;line-height:1.3;margin:11px 0 15px}
+ .lounge .wide,#connect button{min-height:46px}
+ #connect{margin-top:17px}#connect div{padding-top:6px}
+ #connect label{font-size:.93rem}
+ #lobbyNote:not(:empty){padding:10px 0 0}
+}

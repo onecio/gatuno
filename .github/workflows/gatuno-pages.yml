@@ -1,0 +1,52 @@
+name: Publicar GATUNO no Pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - ".github/workflows/gatuno-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gatuno-pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Obter a versão publicada
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Conferir arquivos das três edições
+        run: |
+          set -eu
+          test -s docs/index.html
+          test -s docs/comparison.js
+          for version in 1 2 3; do
+            test -s "docs/gatuni_${version}.0/index.html"
+            test -s "docs/gatuni_${version}.0/style.css"
+          done
+          test -s docs/gatuni_1.0/play.js
+          test -s docs/gatuni_2.0/league.js
+          test -s docs/gatuni_3.0/arena.js
+      - name: Preparar páginas
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs
+      - name: Publicar
+        id: deployment
+        uses: actions/deploy-pages@v4

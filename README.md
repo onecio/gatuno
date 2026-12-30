@@ -8,6 +8,10 @@
 | [2.0 · A liga dos telhados](https://onecio.github.io/gatuno/gatuni_2.0/) | Desafio diário, liga semanal e convites com a marca a superar |
 | [3.0 · Corrida do eclipse](https://onecio.github.io/gatuno/gatuni_3.0/) | Duelo ao vivo, 18 fases, cinco personagens e as modalidades da 2.0 |
 
+### Servidor alternativo para os testes
+
+A [central de testes](https://gatuno-lua-9.ifba-5457.chatgpt.site/edicoes) também oferece a [edição 1.0](https://gatuno-lua-9.ifba-5457.chatgpt.site/classico), a [2.0](https://gatuno-lua-9.ifba-5457.chatgpt.site/liga) e a [3.0](https://gatuno-lua-9.ifba-5457.chatgpt.site/eclipse). Ela compartilha salas, classificação e contagem de votos com o Pages. O progresso da campanha e a identificação do navegador ficam separados por domínio.
+
 ![Gatuno e Neve disputam a Lua](public/eclipse.webp)
 
 ## Jogue a 3.0 com um amigo
@@ -54,7 +58,7 @@ Aplique as duas migrações em ordem, uma vez por banco novo. A rota local / abr
 
 ## Publicação
 
-O GitHub Pages serve `docs/` na branch `main`. O comando `node scripts/pages.mjs` gera os arquivos estáticos a partir de `classico/`, `game/`, `arena/`, `vendor/` e `public/`. Faça as mudanças nas fontes e gere as páginas novamente. O comando com `--site` gera também uma cópia da 3.0 para a hospedagem do servidor. O pacote usa o Rolldown incluído na árvore de dependências do Vite.
+O GitHub Pages serve `docs/` na branch `main`. O fluxo `gatuno-pages.yml` verifica as três entradas e publica somente essa pasta quando o conteúdo muda. O comando `node scripts/pages.mjs` gera os arquivos estáticos a partir de `classico/`, `game/`, `arena/`, `vendor/` e `public/`. Faça as mudanças nas fontes e gere as páginas novamente. O comando com `--site` gera também uma cópia da 3.0 para a hospedagem do servidor. O pacote usa o Rolldown incluído na árvore de dependências do Vite.
 
 O Pages serve a interface. As rotas com banco de dados ficam no Worker do jogo em https://gatuno-lua-9.ifba-5457.chatgpt.site. A API de sala faz leituras curtas periódicas e envia alterações a cada jogada, com atualizações condicionais por revisão para resolver chegadas simultâneas. O tempo de rede pode influenciar o resultado. Ao publicar uma cópia em outro domínio, atualize os endereços em `arena/client.mjs`, `arena/server.mjs`, `game/league.mjs`, `game/play.mjs`, no gerador e na página de comparação.
 
