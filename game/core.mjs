@@ -12,7 +12,7 @@ const defs=[
 ["A última Lua",["c..#M#o","##y#C#.","b#B#..x",".A..#.#","x#.#F..","...S##.","o##..ya"]]
 ];
 let ids='abc', D=[[1,0],[-1,0],[0,1],[0,-1],[0,0]];
-function stage(k){let [name,rows]=defs[k],w=rows[0].length,h=rows.length;
+function stage(k,levels=defs){let [name,rows]=levels[k],w=rows[0].length,h=rows.length;
  if(rows.some(r=>r.length!=w))throw Error('map '+k)
  let s=rows.join(''),pads=[...ids].filter(c=>s.includes(c));
  return {k,name,rows,w,h,s,pads,moon:s.indexOf('M'),start:s.indexOf('S'),fish:s.indexOf('F'),warp:[s.indexOf('o'),s.lastIndexOf('o')]}}
@@ -31,7 +31,12 @@ function check(L,q,i,t){
  if(c==='M'&&(!L.pads.every(id=>gate(q,id,t))))return q.rs.length<L.pads.length?'locked':'soon';
  return ''
 }
-const land=(L,p,raw)=>L.s[raw]==='o'&&raw!==p?L.warp[1-L.warp.indexOf(raw)]:raw;
+const land=(L,p,raw)=>{
+ if(raw===p)return raw
+ if(L.s[raw]==='o')return L.warp[1-L.warp.indexOf(raw)]
+ const spring='><v^'.indexOf(L.s[raw])
+ return spring<0?raw:near(L,near(L,raw,D[spring]),D[spring])
+}
 function move(L,q,di){
  if(q.won)return {error:'done'};
  let p=here(q),to=near(L,p,D[di]),t=ticks(q)+1;

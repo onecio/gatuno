@@ -35,8 +35,11 @@ function moon(x,y,r,t=0,locked=false){
  })
 }
 function dotstar(x,y,r,c,ang){const a=[];for(let j=0;j<10;j++){let e=j*pi/5+ang,rr=j%2?r*.5:r;a.push(x+cos(e)*rr,y+sin(e)*rr)}path(a,c)}
-function cat(x,y,sz,t,dir=1,id=null,walk=0,win=false){
+function cat(x,y,sz,t,dir=1,id=null,walk=0,win=false,skin=0){
  let echo=!!id,edge=echo?col[id]:'#8386d8',fur=echo?({a:'#155d87',b:'#752c73',c:'#a14b23'}[id]):'#09091a',scarf=echo?col[id]:acid;
+ if(echo)skin=0
+ if(skin) [fur,edge,scarf]=[null,['#fff4e9','#9c8ccd','#ff428e'],['#f59336','#ffcf7c','#64ffff'],['#3c2f77','#a19cff','#6fffd7'],['#29143f','#fa89c6','#ffda4f']][skin]
+ const eyes=skin===1?'#40faff':scarf
  place(x,y,sz/100,()=>{
  let bob=sin(t*3)*1.7+walk*3*sin(t*14),tail=sin(t*3)*7;
  ctx.scale(dir,1);
@@ -50,10 +53,33 @@ function cat(x,y,sz,t,dir=1,id=null,walk=0,win=false){
    ctx.beginPath();ctx.moveTo(-32,-6);ctx.lineTo(-34,-38);ctx.quadraticCurveTo(-26,-37,-13,-24);ctx.quadraticCurveTo(0,-27,14,-23);
    ctx.lineTo(33,-39);ctx.lineTo(33,-9);ctx.lineTo(38,-6);ctx.quadraticCurveTo(34,23,0,24);ctx.quadraticCurveTo(-28,24,-38,-6);ctx.closePath();fill(fur,edge,2.6)
    path([-29,-29,-18,-20,-28,-14],'#bc5868');path([29,-29,18,-20,28,-14],'#bc5868')
+   if(skin===1){
+     path([-35,-14,-18,-12,0,-16,18,-12,35,-14,28,4,1,10,-28,4],'#232451')
+     for(let i of [-1,1])path([i*33,-37,i*17,-22,i*31,-15],'#322f64')
+   }
+   if(skin===2){
+     for(let i of [-1,1]){
+       path([i*36,0,i*22,5,i*33,6],'#7e342a')
+       path([i*8,-22,i*9,-12,i*15,-22],'#7e342a')
+     }
+     path([-5,-24,0,-11,5,-24],'#7e342a')
+     oval(0,11,13,7,'#fff2c5')
+   }
+   if(skin===3){
+     oval(0,-6,44,38,'#50eaff14',0,'#8fffff',2.7)
+     oval(-25,-32,8,3,'#e4fffc',-.6)
+     for(let i of [-1,1])box(i*38-6,-12,12,21,scarf,5,ink,2)
+     dotstar(0,-17,7,'#faf58e',t)
+   }
+   if(skin===4){
+     path([-16,-19,-22,-34,-10,-28,0,-41,10,-28,22,-34,16,-19],'#ffc146',ink,1.6)
+     dotstar(0,-28,6,'#ff3278',0)
+     for(let i of [-1,1])oval(28*i,9,3,3,'#ff95cb')
+   }
    let blink=(!win&&t%4.75<.115);
    for(let i of [-1,1]){
-    if(!blink&&!win){oval(i*15,-2,10.4,8.4,scarf,-i*.26);oval(i*14+3,-2,3,7.6,ink);oval(i*14+5,-6,1.9,2,'#ffffff')}
-    else {ctx.beginPath();ctx.moveTo(i*7,0);ctx.quadraticCurveTo(i*14,win?-10:3,i*23,0);fill(null,scarf,3)}
+    if(!blink&&!win){oval(i*15,-2,10.4,8.4,eyes,-i*.26);oval(i*14+3,-2,3,7.6,ink);oval(i*14+5,-6,1.9,2,'#ffffff')}
+    else {ctx.beginPath();ctx.moveTo(i*7,0);ctx.quadraticCurveTo(i*14,win?-10:3,i*23,0);fill(null,eyes,3)}
     line(23*i,9,40*i,6,edge,1.6);line(24*i,12,39*i,14,edge,1.6)
    }
    path([-4,7,4,7,0,10],'#fd8b8a')
@@ -81,6 +107,12 @@ function roof(L,i,c,q,t,hot){
   for(let r of [-1,1]){oval(39*r,28,2.2,1.8,'#1c2c55');oval(-39*r,-31,2,1.8,'#8b9fda99')}
  }
  if(hot){box(-46,-38,92,74,null,7,'#d1fda7',3.4)}
+ if('><v^'.includes(c)){
+  box(-42,-29,84,58,'#0e2944',10,'#38ffe4',2)
+  place(0,0,1,()=>{
+    for(let j of [-1,1])path([j*10-8,-15,j*10+7,0,j*10-8,15],null,'#88fff1',7)
+  },[0,pi,pi/2,-pi/2]['><v^'.indexOf(c)])
+ }
  if('abc'.includes(c)){
   let on=H.record(q,c),p=col[c];glow(0,0,60,c==='a'?'54,232,255':c==='b'?'255,86,165':'255,175,44',.42)
   oval(0,5,35,27,'#101e47',0,'#122645',4);oval(0,0,34,26,on?p:'#20264a',0,p,3)
@@ -131,6 +163,11 @@ function drawBoard(c,w,h,L,q,time,opt={}){
   let [hx,hy]=a.xy(hint);
   place(hx,hy,z/100,()=>{let y=-40+sin(time*6)*3;path([-12,y-5,-12,y-18,12,y-18,12,y-5,0,y+7],acid,ink,3);line(0,y-14,0,y-7,ink,2.5)})
  }
+ if(opt.rival!=null&&opt.rival>=0){
+   let [x,y]=a.xy(opt.rival)
+   oval(x,y,z*.43,z*.32,null,0,'#ff5d9c',z*.045)
+   place(x+z*.34,y-z*.26,z/100,()=>{oval(0,0,15,15,'#ff529d',0,ink,2);paw(0,2,.64,'#fff4db')})
+ }
  let cats=q.rs.map(r=>({id:r.id,ps:r.path}));cats.push({id:null,ps:q.path});
  cats.forEach(({id,ps},ci)=>{
   let j=min(T,ps.length-1),p=ps[j],pr=ps[max(0,j-1)],p0=anim&&T<=ps.length-1?pr:p;
@@ -143,7 +180,7 @@ function drawBoard(c,w,h,L,q,time,opt={}){
   let scale=warp?.98-hop*.8:1;
   if(id){scale*=collide?.48:.83}
   oval(x,y+z*.21,z*.27*scale,z*.105*scale,'#090b2499')
-  alpha(id?.91:1,()=>cat(x,y+z*.23-(p0!==p?hop*z*.2:hop*z*.08),z*.92*scale,time+ci*.23,dir,id,hop,q.won))
+  alpha(id?.91:1,()=>cat(x,y+z*.23-(p0!==p?hop*z*.2:hop*z*.08),z*.92*scale,time+ci*.23,dir,id,hop,q.won,opt.skin))
  })
  if(opt.burst){
    const b=opt.burst, [x,y]=a.xy(b.i),r=b.frac;

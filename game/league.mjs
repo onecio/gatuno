@@ -1,9 +1,10 @@
+import {endpoint} from '../arena/client.mjs'
 import {board,dayAt,valid,add,nickname,verify} from './daily.mjs'
 const clean=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]))
 const short=d=>d.slice(8)+'/'+d.slice(5,7)
 const random=()=>Math.floor(Math.random()*92160)
 const shareUrl=(day,id='')=>{
- const u=new URL('/',location.origin)
+ const u=new URL(location.pathname,location.origin)
  u.searchParams.set('d',day)
  if(id)u.searchParams.set('r',id)
  return u.href
@@ -38,7 +39,9 @@ export function league({$,icon,read,write,setSound,play,modal,head,home,start,cl
    const u=new URL('/api/daily',location.origin);u.searchParams.set('d',d);if(id)u.searchParams.set('r',id)
    const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),9000)
    try{
-     const r=await fetch(u,{headers:{'X-Gatuno-Player':player,...(run?{'Content-Type':'application/json'}:{})},
+     const r=location.hostname==='onecio.github.io'
+       ?await fetch(endpoint(),{method:'POST',body:JSON.stringify({op:'daily',key:player,d,r:id,run}),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:ac.signal})
+       :await fetch(u,{headers:{'X-Gatuno-Player':player,...(run?{'Content-Type':'application/json'}:{})},
        method:run?'POST':'GET',body:run?JSON.stringify(run):undefined,cache:'no-store',signal:ac.signal})
      const data=await r.json()
      if(!r.ok||!data.daily)throw Object.assign(new Error(data.error||'Ranking indisponível.'),{code:r.status})

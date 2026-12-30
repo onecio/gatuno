@@ -30,7 +30,7 @@ export function paintCard(c,photo,link,day,mark){
  text('e aceite o duelo.',506,1799,43,'#cad8ff',454,'Grotesk','left')
 }
 export async function saveCard(link,day,mark){
- const photo=new Image();photo.src='/noite.png'
+ const photo=new Image();photo.src='noite.png'
  await Promise.all([photo.decode(),document.fonts.load('92px Poster'),document.fonts.load('43px Grotesk')])
  const canvas=document.createElement('canvas')
  paintCard(canvas,photo,link,day,mark)

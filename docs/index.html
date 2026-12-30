@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GATUNO • Escolha sua edição</title>
+<meta name="description" content="Teste as três versões de GATUNO e vote na sua favorita. Do golpe solo ao duelo em tempo real.">
+<meta name="theme-color" content="#080d26">
+<meta property="og:title" content="GATUNO • Qual versão leva a Lua?">
+<meta property="og:image" content="https://onecio.github.io/gatuno/gatuni_3.0/eclipse.webp">
+<link rel="icon" href="gatuni_1.0/icon.svg">
+<style>
+@font-face{font-family:Poster;src:url(gatuni_1.0/titulo.ttf)}
+@font-face{font-family:Grotesk;src:url(gatuni_1.0/grotesk.ttf);font-weight:100 900}
+@font-face{font-family:Texto;src:url(gatuni_1.0/texto.ttf)}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#090f2a;--cream:#fff2cc;--acid:#defd49;--blue:#99dfff}
+body{margin:0;color:var(--cream);background:radial-gradient(ellipse at 80% 30%,#2226646a,transparent 60%),radial-gradient(ellipse at 0% 68%,#0d518242,transparent 60%),#080d26;font:1rem Grotesk,system-ui,sans-serif;min-height:100dvh}
+main,header,footer{width:min(1190px,91vw);margin:auto}
+header,footer,.results,.credit{display:flex;align-items:center;justify-content:space-between;gap:13px}
+header{padding:23px 0;border-bottom:1px solid #899dea3d}
+header strong{display:flex;align-items:center;gap:8px;font:2.05rem/1 Poster;letter-spacing:.02em;transform:rotate(-4deg)}
+header img{width:39px;height:39px}
+a{color:inherit;text-underline-offset:4px;text-decoration:none}header a,footer a{color:#bed0ff;font-size:.96rem}header a:hover,footer a:hover{text-decoration:underline}
+h1,h2,p{margin:0}h1{font:clamp(3rem,6.25vw,5.65rem)/1.03 Poster;text-transform:uppercase;letter-spacing:.005em;text-wrap:balance}
+em{font-style:normal;color:var(--acid)}
+.intro{padding:clamp(25px,4.6vh,63px) 0 28px;text-align:center}
+.intro p{font:1.18rem/1.5 Texto,system-ui;color:#d5dcff;margin:11px auto 0}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.9vw,27px)}
+article{position:relative;overflow:hidden;background:linear-gradient(150deg,#22305a,#111832 79%);border:1px solid #6177a969;box-shadow:0 19px 55px #0408198a;border-radius:24px;display:flex;flex-direction:column;--c:#ffe2a5}
+article:nth-child(2){--c:#7af6ff}article:nth-child(3){--c:#ff98cb}
+article[data-choice]{border-color:var(--acid);outline:2px solid #defd4957;outline-offset:3px}
+.cover{aspect-ratio:1.94;position:relative;overflow:hidden;display:block;width:100%;background:#0a1135}
+.cover img,.cover canvas{width:100%;display:block;height:100%;object-fit:cover;object-position:80% center;transition:transform .35s ease-out}
+.cover:hover img,.cover:hover canvas{transform:scale(1.045)}
+.cover b{position:absolute;top:14px;left:15px;font:1.75rem/1 Poster;transform:rotate(-5deg);padding:6px 13px 5px;border-radius:11px;background:var(--c);color:var(--ink);border:2px solid #10122b}
+.copy{display:flex;flex-direction:column;flex:1;padding:clamp(17px,1.65vw,26px)}
+small,.results b{font:700 .8rem Grotesk;letter-spacing:.11em;color:var(--c);text-transform:uppercase}
+h2{font:clamp(1.84rem,2.65vw,2.56rem)/1.06 Poster;letter-spacing:.01em;text-transform:uppercase;margin:9px 0}
+.copy p{font:1.08rem/1.43 Texto,system-ui;color:#d4dcf5;margin-bottom:25px;flex:1;text-wrap:pretty}
+.play,button{font:700 1.04rem Grotesk,sans-serif;display:flex;align-items:center;justify-content:center;border-radius:14px;min-height:49px;cursor:pointer;transition:transform .17s,background .17s}
+.play{background:var(--c);color:var(--ink);gap:13px}.play span{font-size:1.37rem}
+.play:hover,button:enabled:hover{transform:translateY(-2px);filter:brightness(1.08)}
+a:focus-visible,button:focus-visible{outline:3px solid white;outline-offset:3px}
+button{width:100%;background:transparent;border:1px solid #96a9de6b;margin-top:12px;color:#eff3ff;gap:8px}
+button svg{width:21px;fill:none;stroke:currentColor;stroke-width:1.8}
+button[aria-pressed=true]{color:var(--acid);background:#dafa4012;border-color:#defd49}button[aria-pressed=true] svg{fill:currentColor}
+button:disabled{cursor:progress}
+.results{margin-top:19px;color:var(--c);font-variant-numeric:tabular-nums}
+.results span{height:6px;background:#354066;border-radius:100px;flex:1;overflow:hidden}
+.results i{background:var(--c);display:block;height:100%;border-radius:inherit;width:0;transition:width .5s}
+.results b{font-size:.91rem;letter-spacing:0}
+#report{text-align:center;min-height:3rem;color:#c0d3ff;font:1rem/1.5 Texto,sans-serif;margin:21px 0 13px}
+footer{padding:19px 0 30px;border-top:1px solid #9fbbff36;color:#b7c5eb;font:.94rem/1.5 Texto,system-ui}
+@media(max-width:890px){
+ .cards{gap:12px}.copy{padding:15px}.copy p{font-size:.99rem}h2{font-size:1.8rem}.copy small{font-size:.71rem}
+}
+@media(max-width:760px){
+ header,footer,main{width:min(93vw,480px)}header{padding:15px 2px}header strong{font-size:1.72rem}
+ .cards{grid-template-columns:1fr;gap:20px}.intro p{font-size:1.06rem;max-width:340px}.intro{padding:28px 0 22px}
+ .copy{padding:19px}.copy p{font-size:1.06rem;margin-bottom:18px}h2{font-size:2rem}
+ .cover{aspect-ratio:2}.cover img{object-position:75% 39%}footer{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header><strong><img src="gatuni_1.0/icon.svg" alt="">GATUNO</strong><a href="https://github.com/onecio/gatuno">GitHub ↗</a></header>
+<main>
+<div class="intro"><h1>Qual versão <em>leva a Lua?</em></h1><p>Jogue as três edições e vote na sua favorita. Você pode mudar de ideia.</p></div>
+<section class="cards" aria-label="Versões do GATUNO">
+<article>
+<a class="cover" href="gatuni_1.0/" aria-label="Abrir o clássico"><img src="gatuni_1.0/noite.png" alt="Gatuno sob a Lua cheia"><b>1.0</b></a>
+<div class="copy"><small>Solo &nbsp; / &nbsp; 9 telhados</small><h2>O roubo da Lua</h2>
+<p>Seu cúmplice é você no passado. Grave seus passos e use os ecos para abrir caminho até a Lua.</p>
+<a class="play" href="gatuni_1.0/">Jogar 1.0 <span>→</span></a></div>
+</article>
+<article>
+<a class="cover" href="gatuni_2.0/" aria-label="Abrir a liga"><canvas width="760" height="392" aria-label="Um telhado do desafio diário"></canvas><b>2.0</b></a>
+<div class="copy"><small>Desafio diário &nbsp; / &nbsp; Ranking</small><h2>A liga dos telhados</h2>
+<p>Todo dia, um novo golpe. Pegue o peixe e a Lua em menos passos e desafie os amigos a bater sua marca.</p>
+<a class="play" href="gatuni_2.0/">Jogar 2.0 <span>→</span></a></div>
+</article>
+<article>
+<a class="cover" href="gatuni_3.0/" aria-label="Abrir a arena"><img src="gatuni_3.0/eclipse.webp" alt="Gatuno e Neve correndo em frente ao eclipse"><b>3.0</b></a>
+<div class="copy"><small>Duelo ao vivo &nbsp; / &nbsp; 18 telhados</small><h2>Corrida do eclipse</h2>
+<p>Aposte corrida com um amigo. Salte pelos trampolins, libere quatro novos gatos e peça revanche em outro telhado.</p>
+<a class="play" href="gatuni_3.0/">Jogar 3.0 <span>→</span></a></div>
+</article>
+</section>
+<p role="status" id="report">Consultando os votos…</p>
+</main>
+<footer><span>Seu progresso fica salvo separadamente em cada edição.</span><a href="https://wa.me/?text=Qual%20GATUNO%20leva%20a%20Lua%3F%20Jogue%20e%20vote%20na%20sua%20vers%C3%A3o%20favorita%20%F0%9F%8C%99%20https%3A%2F%2Fonecio.github.io%2Fgatuno%2F" target="_blank" rel="noopener noreferrer">Convidar pelo WhatsApp ↗</a></footer>
+<script src="comparison.js"></script></body></html>
