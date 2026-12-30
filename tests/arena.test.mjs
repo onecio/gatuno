@@ -99,3 +99,22 @@ test('Voto substituível por navegador, origem recusada e placar diário via Pag
  const result=await send('c','daily',{run:{day:today,alias:1,moves:solve(board(today))}})
  assert.equal(result.daily.me.points,100)
 })
+
+import {InputQueue} from '../arena/input.mjs'
+test('comandos rápidos continuam na ordem após um eco ou salto',()=>{
+ const input=new InputQueue()
+ let l=stage(9),q=H.init(l)
+ for(const d of [1,1,0,1,3,3])input.add(d,1,true)
+ while(input.length){
+   const {d,gesture}=input.take(),r=H.move(l,q,d)
+   if(r.save||r.warp)input.stop(gesture)
+   q=r.state
+ }
+ assert.equal(q.total,6)
+ assert.ok(q.won&&q.fish)
+ input.add(3,4)
+ input.add(1,1,true)
+ input.stop(input.take().gesture)
+ assert.equal(input.length,1)
+ assert.equal(input.take().d,1)
+})

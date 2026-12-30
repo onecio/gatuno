@@ -1,3 +1,4 @@
+import {InputQueue} from './input.mjs'
 import H from '../game/core.mjs'
 import A from '../game/art.mjs'
 import {stage,cats} from './chapter.mjs'
@@ -26,7 +27,7 @@ export function duel({$,icon,skin,portrait,play,setSound,reduce}){
  $('app').appendChild(dlg)
  const controls=`<button class="tool" id="exitRace" aria-label="Sair do duelo">${icon('close')}</button>`
  let version=0,token,state=null,page='',pending='',timer,busy=false,offset=0,retry=0,
-   l,q,moves,seq,turn,dir=1,grid,feedback='',until=0,auto=[],anim=0,next=0,clockTick=-1
+   l,q,moves,seq,turn,dir=1,grid,feedback='',until=0,auto=new InputQueue(),anim=0,next=0,clockTick=-1
  const now=()=>Date.now()+offset
  const self=()=>state.players[state.you]
  const enemy=()=>state.players[1-state.you]
@@ -34,7 +35,7 @@ export function duel({$,icon,skin,portrait,play,setSound,reduce}){
  const text=(id,s)=>{if($(id)&&$(id).textContent!==s)$(id).textContent=s}
  function leave(){
    if(state&&state.quit==null)post({key:token,code:state.code,op:'quit'}).catch(()=>{})
-   clearTimeout(timer);version++;busy=false;state=null;page='';auto=[];pending=''
+   clearTimeout(timer);version++;busy=false;state=null;page='';auto.clear();pending=''
    if(location.search.includes('sala='))history.replaceState(null,'',location.pathname)
    dlg.close();dlg.innerHTML=''
  }
@@ -177,7 +178,7 @@ export function duel({$,icon,skin,portrait,play,setSound,reduce}){
    }
  }
  function restore(me){
-   q=H.init(l);moves=[...me.moves];seq=me.seq;dir=1;next=0;anim=0;auto=[];until=0
+   q=H.init(l);moves=[...me.moves];seq=me.seq;dir=1;next=0;anim=0;auto.clear();until=0
    for(const d of moves)q=H.move(l,q,d).state
  }
  function result(){
@@ -206,11 +207,12 @@ export function duel({$,icon,skin,portrait,play,setSound,reduce}){
    paint('race'+turn,`<div class="track">
      <div class="cut"><div><b>RODADA ${turn} &nbsp; / &nbsp; ${state.code}</b><strong>${l.name}</strong></div>
      <time id="raceClock"></time>${controls}</div>
-     <div class="scores"><div><span>Você</span><strong id="mine"></strong></div><div><span>Rival</span><strong id="other"></strong></div></div>
+     <div class="scores"><div><canvas id="myCat"></canvas><span>Você · ${self().points}</span><strong id="mine"></strong></div><div><canvas id="otherCat"></canvas><span>Rival · ${enemy().points}</span><strong id="other"></strong></div></div>
      <div id="raceWell"><canvas tabindex="0" role="application" id="liveBoard" aria-label="Use as setas, toque ou deslize para mover"></canvas><strong id="go"></strong></div>
      <div id="raceMsg" role="status"></div>
      <div class="pads"><button id="raceUndo">${icon('undo')}Desfazer</button><button id="raceWait">${icon('pause')}Esperar</button><button id="raceReset">${icon('reset')}Reiniciar</button></div>
    </div>`)
+   portrait($('myCat'),self().skin);portrait($('otherCat'),enemy().skin,-1)
    const cv=$('liveBoard')
    cv.focus({preventScroll:true})
    let tap=null
@@ -238,14 +240,14 @@ export function duel({$,icon,skin,portrait,play,setSound,reduce}){
      if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){
        cv.width=Math.round(w*d);cv.height=Math.round(h*d);c.setTransform(d,0,0,d,0,0)
      }
-     if(auto.length&&t>=next&&enabled())step(auto.shift(),t)
+     if(auto.length&&t>=next&&enabled())step(auto.take(),t)
      const them=enemy(),elapsed=now()-state.start,left=Math.max(0,Math.ceil((120000-elapsed)/1000))
      const remain=Math.ceil(-elapsed/1000)
      if(remain>=0&&clockTick!==remain){play(remain?'button':'coins',1.3);clockTick=remain}
      $('go').hidden=elapsed>=520
      text('go',remain>0?String(remain):'Já!')
      text('raceClock',elapsed<0?'2:00':Math.floor(left/60)+':'+String(left%60).padStart(2,'0'))
-     const stats=(n,f,p)=>n+' passos · '+p+'/'+l.pads.length+' '+(f?'🐟':'○')
+     const stats=(n,f,p)=>n+(n===1?' passo · ':' passos · ')+p+'/'+l.pads.length+' '+(f?'🐟':'○')
      text('mine',stats(moves.length,q.fish,q.rs.length));text('other',stats(them.steps,them.fish,them.paws))
      text('raceMsg',retry?'Reconectando…':q.won||!left?'Confirmando o resultado…':t<until?feedback:goal())
      grid=A.drawBoard(c,w,h,l,q,reduce?2:t*.001,{dir,skin:self().skin,rival:them.pos,anim:!reduce&&anim&&t<anim+103?{k:(t-anim)/103}:null})
@@ -260,27 +262,27 @@ export function duel({$,icon,skin,portrait,play,setSound,reduce}){
    return 'Corra para a Lua! Use Esperar se a trava estiver fechada.'
  }
  function enabled(){return state&&state.start&&now()>=state.start&&now()<state.start+120000&&state.result==null&&!q.won}
- function input(d,n=1){
+ function input(d,n=1,keyboard=false){
    if(!enabled())return
-   auto=Array(n).fill(d)
-   if(performance.now()>=next)step(auto.shift(),performance.now())
+   auto.add(d,n,keyboard)
+   if(performance.now()>=next)step(auto.take(),performance.now())
  }
  function reset(undo){
    if(!enabled()||!moves.length)return
-   moves=undo?moves.slice(0,-1):[];q=H.init(l);auto=[];anim=0;until=0
+   moves=undo?moves.slice(0,-1):[];q=H.init(l);auto.clear();anim=0;until=0
    for(const d of moves)q=H.move(l,q,d).state
    seq++;play('button');schedule(0)
  }
- function step(d,t){
-   if(moves.length>=180){auto=[];return message('Limite de passos. Reinicie a rota.')}
+ function step({d,gesture},t){
+   if(moves.length>=180){auto.clear();return message('Limite de passos. Reinicie a rota.')}
    const r=H.move(l,q,d)
    if(r.error||r.state.won&&!r.state.fish){
-     play('bonk');auto=[]
+     play('bonk');auto.clear()
      return message(r.error?({wall:'Sem piso. Tente outra direção.',laser:'Feixe vermelho! Espere um turno.',early:'Seu eco está a caminho. Use Esperar.',soon:'Espere o último eco.'}[r.error]||'Pise nas patas para abrir as travas.'):'Falta o peixe! Volte e pegue-o.')
    }
    if(d<2)dir=d?-1:1
    q=r.state;moves.push(d);seq++;anim=t;next=t+117;until=0
-   if(r.save||r.warp)auto=[]
+   if(r.save||r.warp)auto.stop(gesture)
    if(r.save){play('rewind',2.6);message('Eco gravado! Você voltou ao início.',650)}
    else play(r.take?'fish':r.warp?'mau':d===4?'button':'step')
    schedule(q.won?0:35)
@@ -289,7 +291,7 @@ export function duel({$,icon,skin,portrait,play,setSound,reduce}){
  dlg.onkeydown=e=>{
    if(!page.startsWith('race')||e.ctrlKey||e.metaKey||e.altKey)return
    const k=e.key.toLowerCase()
-   if(k in keys){e.preventDefault();input(keys[k])}
+   if(k in keys){e.preventDefault();if(!e.repeat||!auto.length)input(keys[k],1,true)}
    else if(k==='z'||k==='r'){e.preventDefault();reset(k==='z')}
  }
  $('live').onclick=()=>{setSound();play('button');form()}
