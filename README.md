@@ -1,16 +1,14 @@
 # GATUNO
 
-**[Jogar e votar na edição favorita](https://onecio.github.io/gatuno/)**
+**[Jogar as três edições e votar](https://gatuno-lua-9.ifba-5457.chatgpt.site/edicoes)**  ·  [GitHub Pages](https://onecio.github.io/gatuno/)  ·  [Estado da publicação](https://github.com/onecio/gatuno/actions/workflows/gatuno-pages.yml)
 
-| Edição | Como jogar |
-| --- | --- |
-| [1.0 · O roubo da Lua](https://onecio.github.io/gatuno/gatuni_1.0/) | Nove quebra-cabeças solo com ecos de tempo |
-| [2.0 · A liga dos telhados](https://onecio.github.io/gatuno/gatuni_2.0/) | Desafio diário, liga semanal e convites com a marca a superar |
-| [3.0 · Corrida do eclipse](https://onecio.github.io/gatuno/gatuni_3.0/) | Duelo ao vivo, 18 fases, cinco personagens e as modalidades da 2.0 |
+| Jogue agora | GitHub Pages | O que testar |
+| --- | --- | --- |
+| [1.0 · O roubo da Lua](https://gatuno-lua-9.ifba-5457.chatgpt.site/classico) | [gatuni_1.0](https://onecio.github.io/gatuno/gatuni_1.0/) | Nove quebra-cabeças solo com ecos de tempo |
+| [2.0 · A liga dos telhados](https://gatuno-lua-9.ifba-5457.chatgpt.site/liga) | [gatuni_2.0](https://onecio.github.io/gatuno/gatuni_2.0/) | Desafio diário, liga semanal e convites com a marca a superar |
+| [3.0 · Corrida do eclipse](https://gatuno-lua-9.ifba-5457.chatgpt.site/eclipse) | [gatuni_3.0](https://onecio.github.io/gatuno/gatuni_3.0/) | Duelo ao vivo, 18 fases, cinco personagens e as modalidades da 2.0 |
 
-### Servidor alternativo para os testes
-
-A [central de testes](https://gatuno-lua-9.ifba-5457.chatgpt.site/edicoes) também oferece a [edição 1.0](https://gatuno-lua-9.ifba-5457.chatgpt.site/classico), a [2.0](https://gatuno-lua-9.ifba-5457.chatgpt.site/liga) e a [3.0](https://gatuno-lua-9.ifba-5457.chatgpt.site/eclipse). Ela compartilha salas, classificação e contagem de votos com o Pages. O progresso da campanha e a identificação do navegador ficam separados por domínio.
+Enquanto o GitHub prepara a publicação, os links da primeira coluna abrem as mesmas edições pelo servidor do jogo. Os dois endereços compartilham as salas, a classificação e a contagem de votos. O progresso da campanha e a identificação do navegador ficam separados por domínio.
 
 ![Gatuno e Neve disputam a Lua](public/eclipse.webp)
 
